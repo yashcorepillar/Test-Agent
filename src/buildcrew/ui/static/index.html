@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>BuildCrew</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="top">
+    <h1>BuildCrew</h1>
+    <p class="sub">Dev &rarr; Test &rarr; Security, traced to AgentHub</p>
+    <span id="version" class="pill" aria-label="version"></span>
+  </header>
+
+  <main>
+    <div id="banner" class="banner" role="alert" hidden></div>
+
+    <section aria-labelledby="h-setup" class="card">
+      <h2 id="h-setup">1. Setup</h2>
+      <ul id="checks" class="checks" aria-label="Environment checks"></ul>
+      <p class="hint">Keys are kept in this server's memory only. They are never shown again, saved to disk or sent anywhere except to the agent process.</p>
+      <form id="secrets-form" autocomplete="off">
+        <div id="secret-fields" class="grid"></div>
+        <div class="row">
+          <button type="submit" class="primary">Save for this session</button>
+          <button type="button" id="btn-trace">Check AgentHub tracing</button>
+        </div>
+      </form>
+      <details>
+        <summary>Environment doctor</summary>
+        <div class="grid">
+          <label>Repo folder (optional)<input id="doctor-repo" type="text" placeholder="C:\work\pillarforge-test" spellcheck="false"></label>
+          <label class="check"><input id="doctor-live" type="checkbox"> Also make one real model call (max $0.10)</label>
+        </div>
+        <button type="button" id="btn-doctor">Run doctor</button>
+      </details>
+      <pre id="setup-output" class="out" aria-live="polite" hidden></pre>
+    </section>
+
+    <section aria-labelledby="h-run" class="card">
+      <h2 id="h-run">2. New run</h2>
+      <form id="run-form">
+        <label>Repo folder (a git clone, preferably a throwaway one)
+          <input id="repo" type="text" required placeholder="C:\work\pillarforge-test" spellcheck="false"></label>
+        <label>Task title<input id="title" type="text" required maxlength="120" placeholder="Add a health endpoint"></label>
+        <label>Goal<textarea id="goal" required rows="3" maxlength="4000" placeholder="What should be built, and why?"></textarea></label>
+        <label>Acceptance criteria (one per line)
+          <textarea id="criteria" required rows="4" placeholder="GET /api/health returns 200 {&quot;status&quot;:&quot;ok&quot;}&#10;Non-GET methods return 405"></textarea></label>
+        <label>Constraints (one per line, optional)<textarea id="constraints" rows="2" placeholder="Do not add dependencies"></textarea></label>
+        <label>Notes (optional)<textarea id="notes" rows="2" maxlength="4000"></textarea></label>
+        <div class="row">
+          <button type="submit" id="btn-start" class="primary">Start run</button>
+          <button type="button" id="btn-fill">Fill health-check example</button>
+          <button type="button" id="btn-stop" class="danger" hidden>Stop running job</button>
+        </div>
+      </form>
+      <p id="job-status" class="status" aria-live="polite"></p>
+      <pre id="job-log" class="out" aria-label="Live output" hidden></pre>
+    </section>
+
+    <section aria-labelledby="h-runs" class="card">
+      <h2 id="h-runs">3. Runs</h2>
+      <div class="row"><button type="button" id="btn-refresh">Refresh</button></div>
+      <div id="runs-wrap" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Run</th><th scope="col">Status</th><th scope="col">Cost</th><th scope="col">Task</th></tr></thead>
+          <tbody id="runs-body"></tbody>
+        </table>
+      </div>
+      <p id="runs-empty" class="hint" hidden>No runs yet.</p>
+
+      <div id="detail" hidden>
+        <h3 id="detail-title"></h3>
+        <p id="detail-meta" class="hint"></p>
+        <h4>Stages</h4>
+        <ul id="detail-stages" class="plain"></ul>
+        <h4>Gates</h4>
+        <ul id="detail-gates" class="plain"></ul>
+        <p id="detail-blocked" class="warn" hidden></p>
+        <div class="row" id="detail-actions">
+          <input id="decision-note" type="text" placeholder="Note or reason (required to reject)" maxlength="500" aria-label="Approval note or rejection reason">
+          <button type="button" id="btn-approve" class="primary">Approve</button>
+          <button type="button" id="btn-reject" class="danger">Reject</button>
+          <button type="button" id="btn-resume">Resume</button>
+        </div>
+        <p class="hint">Approving only records your decision. BuildCrew never merges or pushes; review the branch and open a PR yourself.</p>
+        <p id="detail-trace" class="hint"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

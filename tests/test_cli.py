@@ -26,6 +26,7 @@ Add a greeting module.
 def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
     monkeypatch.delenv("BUILDCREW_TRACE_ENDPOINT", raising=False)
     monkeypatch.delenv("BUILDCREW_TRACING_KEY", raising=False)
+    monkeypatch.setattr("buildcrew.cli._load_env", lambda: None)  # tests must not read a developer's real .env
     cfg = yaml.safe_load((Path(__file__).parents[1] / "crew.yaml").read_text(encoding="utf-8"))
     cfg["runs_dir"] = str(tmp_path / "runs")
     cfg["security"].update({"llm": False, "online": False})

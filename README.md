@@ -110,3 +110,19 @@ The crew suite uses scripted fake agents (zero model cost). The secscout integra
 - `secscout`'s dynamic checks are limited to GET/OPTIONS probes of an allow-listed host; PillarForge's attack modules (IDOR, OTP, SSO...) remain on branch `yash/security-agent` and are not ported.
 - There is no `trace replay` command; `spans.jsonl` is the local audit record.
 - Limits (`retries`) apply per run, not per loop cycle.
+
+## Web UI (no CLI needed)
+
+```bash
+buildcrew ui --open
+```
+
+Opens a local page (loopback only, random access token in the printed URL) to set keys for the session, check AgentHub
+tracing, run the doctor, start a run from a form, watch live output, and approve / reject / resume runs. It drives the
+same CLI commands, so behaviour is identical. Security: token on every API call, Host/Origin checks, strict CSP, JSON-only
+bodies, repo must be a git root (optionally under `--allowed-root`), secrets accepted only for the three known variables,
+kept in memory and never returned, all output redacted, one job at a time.
+
+On a server or container: `buildcrew ui --host 0.0.0.0 --allow-remote --allow-host <public-name> --allowed-root /data`.
+There is no TLS in the app, so put it behind HTTPS and your own sign-in (for example Container Apps authentication)
+and keep it off the public internet. Do not expose it without that.

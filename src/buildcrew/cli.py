@@ -1,4 +1,4 @@
-"""buildcrew command line: run | resume | status | list | approve | reject | cleanup | doctor | trace-check | scan."""
+"""buildcrew command line: run | resume | status | list | approve | reject | cleanup | doctor | trace-check | ui | scan."""
 
 from __future__ import annotations
 
@@ -220,6 +220,13 @@ def cmd_trace_check(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_ui(args: argparse.Namespace) -> int:
+    from buildcrew.ui.server import serve
+
+    return serve(args.host, args.port, allow_remote=args.allow_remote, extra_hosts=args.allow_host,
+                 allowed_root=args.allowed_root, config_path=args.config, open_browser=args.open)
+
+
 def cmd_scan(args: argparse.Namespace) -> int:
     from secscout.cli import main as scout_main
 
@@ -262,6 +269,13 @@ def build_parser() -> argparse.ArgumentParser:
     dr.add_argument("--repo")
     dr.add_argument("--live", action="store_true", help="also run one tiny real SDK call (max $0.10)")
     add("trace-check", cmd_trace_check, "send a hand-made trace to AgentHub")
+    ui = add("ui", cmd_ui, "start the local web UI (loopback by default)")
+    ui.add_argument("--host", default="127.0.0.1")
+    ui.add_argument("--port", type=int, default=8765)
+    ui.add_argument("--open", action="store_true", help="open the page in your browser")
+    ui.add_argument("--allow-remote", action="store_true", help="allow a non-loopback bind (no TLS: use behind HTTPS + auth)")
+    ui.add_argument("--allow-host", action="append", default=[], help="extra Host name accepted (repeatable)")
+    ui.add_argument("--allowed-root", help="only allow repos under this folder")
     add("scan", cmd_scan, "run the security agent alone (secscout)", config=False).add_argument(
         "rest", nargs=argparse.REMAINDER)
     return p

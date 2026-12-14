@@ -26,7 +26,7 @@ buildcrew = "buildcrew.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-buildcrew = ["agents/prompts/*.md", "default_crew.yaml"]
+buildcrew = ["agents/prompts/*.md", "default_crew.yaml", "ui/static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
